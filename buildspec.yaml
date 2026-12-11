@@ -47,8 +47,8 @@ phases:
       - echo "Terraform plan..."
       - terraform plan -out=tfplan
 
-      - echo "Terraform apply..."
-      - terraform apply -auto-approve tfplan
+      - echo "Terraform destroy..."
+      - terraform destroy -auto-approve
 
   post_build:
     commands:
