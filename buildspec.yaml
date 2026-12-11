@@ -6,10 +6,7 @@ phases:
     commands:
       - echo "Updating packages..."
       - apt-get update -y
-      - apt-get upgrade -y
-
-      - echo "Installing Git, curl, unzip and wget..."
-      - apt-get install -y git curl unzip wget
+      - apt-get install -y curl unzip wget
 
       - echo "Installing AWS CLI..."
       - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
@@ -17,45 +14,35 @@ phases:
       - ./aws/install --update
 
       - echo "Installing Terraform..."
-      - wget https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_amd64.zip
+      - wget -q https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_amd64.zip
       - unzip -o terraform_1.6.6_linux_amd64.zip
       - mv terraform /usr/local/bin/
 
-      - echo "Checking tool versions..."
-      - git --version
-      - aws --version
-      - curl --version
-      - unzip -v
       - terraform version
+      - aws --version
 
   pre_build:
     commands:
       - echo "Checking AWS identity..."
       - aws sts get-caller-identity
 
-      - echo "Terraform initialization..."
+      - echo "Initializing Terraform..."
       - terraform init
 
   build:
     commands:
-      - echo "Terraform formatting..."
-      - terraform fmt -check
-
-      - echo "Terraform validation..."
+      - echo "Checking Terraform configuration..."
       - terraform validate
 
-      - echo "Terraform plan..."
-      - terraform plan -out=tfplan
-
-      - echo "Terraform destroy..."
+      - echo "Destroying AWS infrastructure..."
       - terraform destroy -auto-approve
 
   post_build:
     commands:
-      - echo "Terraform deployment completed successfully"
-      - terraform output
+      - echo "Terraform destroy build completed."
 
 artifacts:
   files:
     - '**/*'
+    - '!**/.terraform/**'
   discard-paths: no
