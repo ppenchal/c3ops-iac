@@ -1,12 +1,34 @@
-pre_build:
-  commands:
-    - echo "Initializing Terraform..."
-    - terraform init
 
-build:
-  commands:
-    - echo "Checking Terraform state..."
-    - terraform state list
+version: 0.2
 
-    - echo "Destroying infrastructure..."
-    - terraform destroy -auto-approve
+phases:
+  install:
+    commands:
+      - echo "Installing required tools..."
+      - yum install -y wget unzip
+      - echo "Installing Terraform..."
+      - wget https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_amd64.zip
+      - unzip -o terraform_1.6.6_linux_amd64.zip
+      - mv terraform /usr/local/bin/
+      - terraform version
+
+  pre_build:
+    commands:
+      - echo "Checking AWS identity..."
+      - aws sts get-caller-identity
+      - echo "Initializing Terraform..."
+      - terraform init
+
+  build:
+    commands:
+      - echo "Checking Terraform configuration..."
+      - terraform validate
+      - echo "Checking Terraform state..."
+      - terraform state list
+      - echo "Destroying infrastructure..."
+      - terraform destroy -auto-approve
+
+  post_build:
+    commands:
+      - echo "Terraform destroy process completed."
+
