@@ -8,10 +8,11 @@ phases:
 
     commands:
       - echo "Updating packages..."
-      - yum update -y
+      - apt-get update -y
+      - apt-get upgrade -y
 
       - echo "Installing Git, curl, unzip and wget..."
-      - yum install -y git curl unzip wget
+      - apt-get install -y git curl unzip wget
 
       - echo "Installing AWS CLI..."
       - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
@@ -62,4 +63,3 @@ artifacts:
   files:
     - '**/*'
   discard-paths: no
-
