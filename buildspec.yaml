@@ -10,11 +10,11 @@ phases:
       - echo "Updating packages..."
       - yum update -y
 
-      - echo "Installing required packages..."
+      - echo "Installing Git, curl, unzip and wget..."
       - yum install -y git curl unzip wget
 
       - echo "Installing AWS CLI..."
-      - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+      - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
       - unzip -o awscliv2.zip
       - ./aws/install --update
 
@@ -22,8 +22,8 @@ phases:
       - wget https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_amd64.zip
       - unzip -o terraform_1.6.6_linux_amd64.zip
       - mv terraform /usr/local/bin/
-      
-      - echo "Checking installed versions..."
+
+      - echo "Checking tool versions..."
       - python --version
       - git --version
       - aws --version
@@ -33,14 +33,33 @@ phases:
 
   pre_build:
     commands:
-      - echo "Pre-build phase started"
+      - echo "Checking AWS identity..."
       - aws sts get-caller-identity
+
+      - echo "Terraform initialization..."
+      - terraform init
 
   build:
     commands:
-      - echo "Build phase started"
+      - echo "Terraform formatting..."
+      - terraform fmt -check
+
+      - echo "Terraform validation..."
+      - terraform validate
+
+      - echo "Terraform plan..."
+      - terraform plan -out=tfplan
+
+      - echo "Terraform apply..."
+      - terraform apply -auto-approve tfplan
 
   post_build:
     commands:
-      - echo "Build completed successfully"
+      - echo "Terraform deployment completed successfully"
+      - terraform output
+
+artifacts:
+  files:
+    - '**/*'
+  discard-paths: no
 
