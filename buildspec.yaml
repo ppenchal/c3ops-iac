@@ -4,9 +4,10 @@ version: 0.2
 phases:
   install:
     commands:
-      - echo "Installing required tools..."
-      - yum install -y wget unzip
-      - echo "Installing Terraform..."
+      - echo "Updating Ubuntu packages..."
+      - apt-get update -y
+      - apt-get install -y wget unzip
+      - echo "Installing Terraform 1.6.6..."
       - wget https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_amd64.zip
       - unzip -o terraform_1.6.6_linux_amd64.zip
       - mv terraform /usr/local/bin/
@@ -21,14 +22,14 @@ phases:
 
   build:
     commands:
-      - echo "Checking Terraform configuration..."
+      - echo "Validating Terraform configuration..."
       - terraform validate
       - echo "Checking Terraform state..."
       - terraform state list
-      - echo "Destroying infrastructure..."
+      - echo "Destroying AWS infrastructure..."
       - terraform destroy -auto-approve
 
   post_build:
     commands:
-      - echo "Terraform destroy process completed."
+      - echo "Terraform destroy command completed."
 
