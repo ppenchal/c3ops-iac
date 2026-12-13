@@ -1,4 +1,4 @@
-```groovy
+
 pipeline {
     agent any
 
@@ -8,24 +8,11 @@ pipeline {
     }
 
     stages {
-
         stage('Install Dependencies') {
             steps {
                 sh '''
-                    echo "Installing required packages..."
-
-                    if command -v apt-get >/dev/null 2>&1; then
-                        sudo apt-get update
-                        sudo apt-get install -y git wget curl unzip
-                    elif command -v yum >/dev/null 2>&1; then
-                        sudo yum install -y git wget curl unzip
-                    elif command -v dnf >/dev/null 2>&1; then
-                        sudo dnf install -y git wget curl unzip
-                    fi
-
-                    git --version
-                    wget --version
-                    curl --version
+                    sudo apt-get update
+                    sudo apt-get install -y git wget curl unzip
                 '''
             }
         }
@@ -33,22 +20,11 @@ pipeline {
         stage('Install Terraform') {
             steps {
                 sh '''
-                    echo "Installing Terraform..."
-
                     wget -q https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip
-
                     unzip -o terraform_${TERRAFORM_VERSION}_linux_amd64.zip
-
                     sudo mv terraform /usr/local/bin/terraform
-
                     terraform version
                 '''
-            }
-        }
-
-        stage('Terraform Version') {
-            steps {
-                sh 'terraform version'
             }
         }
 
@@ -87,14 +63,8 @@ pipeline {
         success {
             echo 'Terraform pipeline completed successfully!'
         }
-
         failure {
-            echo 'Terraform pipeline failed. Check Console Output.'
-        }
-
-        always {
-            echo 'Jenkins pipeline execution completed.'
+            echo 'Terraform pipeline failed!'
         }
     }
 }
-```
