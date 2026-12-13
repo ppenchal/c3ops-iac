@@ -36,41 +36,18 @@ pipeline {
             }
         }
 
-        stage('Terraform Init') {
+        stage('Terraform Init, Validate, Plan and Apply') {
             steps {
                 withCredentials([
                     string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
                     string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
                 ]) {
-                    sh 'terraform init -input=false'
-                }
-            }
-        }
-
-        stage('Terraform Validate') {
-            steps {
-                sh 'terraform validate'
-            }
-        }
-
-        stage('Terraform Plan') {
-            steps {
-                withCredentials([
-                    string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
-                    string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
-                ]) {
-                    sh 'terraform plan -input=false -out=tfplan'
-                }
-            }
-        }
-
-        stage('Terraform Apply') {
-            steps {
-                withCredentials([
-                    string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
-                    string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
-                ]) {
-                    sh 'terraform apply -input=false -auto-approve tfplan'
+                    sh '''
+                        terraform init -input=false
+                        terraform validate
+                        terraform plan -input=false -out=tfplan
+                        terraform apply -input=false -auto-approve tfplan
+                    '''
                 }
             }
         }
@@ -82,7 +59,7 @@ pipeline {
         }
 
         failure {
-            echo 'Terraform deployment failed!'
+            echo 'Terraform deployment failed! Check Console Output.'
         }
 
         always {
