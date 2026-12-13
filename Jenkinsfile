@@ -1,13 +1,15 @@
-
+```groovy
 pipeline {
     agent any
 
     environment {
         TERRAFORM_VERSION = '1.6.6'
         TF_IN_AUTOMATION = 'true'
+        AWS_DEFAULT_REGION = 'ap-south-2'
     }
 
     stages {
+
         stage('Install Dependencies') {
             steps {
                 sh '''
@@ -36,7 +38,12 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                sh 'terraform init -input=false'
+                withCredentials([
+                    string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
+                ]) {
+                    sh 'terraform init -input=false'
+                }
             }
         }
 
@@ -48,23 +55,39 @@ pipeline {
 
         stage('Terraform Plan') {
             steps {
-                sh 'terraform plan -input=false -out=tfplan'
+                withCredentials([
+                    string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
+                ]) {
+                    sh 'terraform plan -input=false -out=tfplan'
+                }
             }
         }
 
         stage('Terraform Apply') {
             steps {
-                sh 'terraform apply -input=false -auto-approve tfplan'
+                withCredentials([
+                    string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY')
+                ]) {
+                    sh 'terraform apply -input=false -auto-approve tfplan'
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Terraform pipeline completed successfully!'
+            echo 'Terraform deployment successful!'
         }
+
         failure {
-            echo 'Terraform pipeline failed!'
+            echo 'Terraform deployment failed!'
+        }
+
+        always {
+            echo 'Pipeline execution completed.'
         }
     }
 }
+```
